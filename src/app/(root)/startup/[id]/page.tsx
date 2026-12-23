@@ -16,8 +16,6 @@ import ShareButton from '@/components/ShareButton';
 import StartupHeroImage from '@/components/StartupHeroImage';
 import StartupCard, { StartupCardType } from '@/components/StartupCard';
 
-export const experimental_ppr = true;
-
 // Disable raw HTML in Markdown to prevent stored XSS
 const md = markdownit({
 	html: false,

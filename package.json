@@ -13,8 +13,8 @@
 	},
 	"packageManager": "npm@10.5.2",
 	"overrides": {
-		"react": "^19.0.0",
-		"react-dom": "^19.0.0",
+		"react": "$react",
+		"react-dom": "$react-dom",
 		"next": "$next"
 	},
 	"dependencies": {
@@ -32,11 +32,11 @@
 		"easymde": "^2.18.0",
 		"lucide-react": "^0.468.0",
 		"markdown-it": "^14.1.0",
-		"next": "^15.3.0-canary.12",
+		"next": "15.3.9",
 		"next-auth": "^5.0.0-beta.25",
 		"next-sanity": "^9.8.29-canary.0",
-		"react": "^19.0.0",
-		"react-dom": "^19.0.0",
+		"react": "19.0.9",
+		"react-dom": "19.0.9",
 		"react-is": "^19.0.0",
 		"sanity": "^3.68.3",
 		"sanity-plugin-markdown": "^5.0.0",

@@ -8,8 +8,6 @@ import { notFound } from 'next/navigation';
 import React, { Suspense } from 'react';
 import { auth } from '~/auth';
 
-export const experimental_ppr = true;
-
 export async function generateMetadata({
 	params,
 }: {
