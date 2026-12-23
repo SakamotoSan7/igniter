@@ -1,8 +1,9 @@
 'use client';
 
 /* eslint-disable @next/next/no-img-element */
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { cn, formatDate, getInitials } from '@/lib/utils';
+import { resolveStartupImage } from '@/lib/startup-images';
 import { ArrowUpRight, EyeIcon } from 'lucide-react';
 import Link from 'next/link';
 import React from 'react';
@@ -30,19 +31,40 @@ export interface StartupCardType {
 const StartupCard = ({ post }: { post: StartupCardType }) => {
 	const { _createdAt, views, author, _id, description, image, category, title } = post;
 
-	const [imgFailed, setImgFailed] = useState(!image);
+	const resolvedImage = resolveStartupImage(_id, image);
+	const imgRef = useRef<HTMLImageElement | null>(null);
+	const avatarRef = useRef<HTMLImageElement | null>(null);
+
+	const [imgFailed, setImgFailed] = useState(!resolvedImage);
 	const [avatarFailed, setAvatarFailed] = useState(!author?.image);
 	const safeCategoryHref = category ? `/?query=${encodeURIComponent(category)}` : '/';
 
+	// Catch images that already failed during SSR before React hydrated onError
+	useEffect(() => {
+		setImgFailed(!resolvedImage);
+		const el = imgRef.current;
+		if (el && el.complete && el.naturalWidth === 0) {
+			setImgFailed(true);
+		}
+	}, [resolvedImage]);
+
+	useEffect(() => {
+		setAvatarFailed(!author?.image);
+		const el = avatarRef.current;
+		if (el && el.complete && el.naturalWidth === 0) {
+			setAvatarFailed(true);
+		}
+	}, [author?.image]);
+
 	return (
 		<li className='startup-card group'>
-			{/* Thumbnail Frame: object-contain preserves wide logos without cropping */}
+			{/* Thumbnail Frame: object-contain preserves wide logos & posters without cropping */}
 			<Link
 				href={`/startup/${_id}`}
 				className='relative block h-[176px] w-full bg-slate-50 border-b border-slate-200 overflow-hidden'
 				aria-label={`View ${title || 'startup'} details`}
 			>
-				{imgFailed ? (
+				{imgFailed || !resolvedImage ? (
 					<div className='w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-blue-50 to-slate-100 text-slate-700 p-4 text-center'>
 						<span className='size-14 rounded-2xl bg-primary text-white border-2 border-slate-900 shadow-100 flex items-center justify-center font-black text-xl tracking-tight'>
 							{getInitials(title)}
@@ -53,12 +75,13 @@ const StartupCard = ({ post }: { post: StartupCardType }) => {
 					</div>
 				) : (
 					<img
-						src={image || undefined}
+						ref={imgRef}
+						src={resolvedImage}
 						alt={title ? `${title} logo or preview` : 'Startup preview'}
 						loading='lazy'
 						decoding='async'
 						onError={() => setImgFailed(true)}
-						className='w-full h-full object-contain p-4 transition-transform duration-200 group-hover:scale-[1.03]'
+						className='w-full h-full object-contain p-3 transition-transform duration-200 group-hover:scale-[1.03]'
 					/>
 				)}
 
@@ -82,6 +105,7 @@ const StartupCard = ({ post }: { post: StartupCardType }) => {
 								</span>
 							) : (
 								<img
+									ref={avatarRef}
 									src={author?.image || undefined}
 									alt={author?.name || 'Founder avatar'}
 									width={28}

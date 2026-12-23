@@ -9,7 +9,7 @@ const SearchForm = ({ query }: { query?: string }) => {
 			<input
 				name='query'
 				defaultValue={query}
-				placeholder='Search startups by name, category, or founder...'
+				placeholder='Search startups or categories...'
 				aria-label='Search startups'
 				className='search-input'
 			/>

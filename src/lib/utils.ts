@@ -23,10 +23,6 @@ export function parseServerActionResponse<T>(response: T) {
 
 export function getInitials(name?: string | null): string {
 	if (!name) return 'IG';
-	const parts = name
-		.trim()
-		.split(/\s+/)
-		.filter(Boolean)
-		.slice(0, 2);
-	return parts.map((p) => p[0]?.toUpperCase() ?? '').join('') || 'IG';
+	const words = name.match(/[\p{L}\p{N}]+/gu)?.slice(0, 2) ?? [];
+	return words.map((w) => w[0]?.toUpperCase() ?? '').join('') || 'IG';
 }

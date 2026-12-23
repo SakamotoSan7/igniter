@@ -17,6 +17,11 @@ const nextConfig: NextConfig = {
 			},
 		],
 	},
+	experimental: {
+		serverActions: {
+			bodySizeLimit: '5mb',
+		},
+	},
 	devIndicators: {
 		position: 'bottom-right',
 	},

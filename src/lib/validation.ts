@@ -9,6 +9,15 @@ function isSafeHttpsUrl(value: string): boolean {
 	}
 }
 
+export const ALLOWED_IMAGE_TYPES = [
+	'image/png',
+	'image/jpeg',
+	'image/webp',
+	'image/gif',
+] as const;
+
+export const MAX_IMAGE_BYTES = 4 * 1024 * 1024; // 4 MB
+
 export const formSchema = z.object({
 	title: z
 		.string()
@@ -28,8 +37,11 @@ export const formSchema = z.object({
 	link: z
 		.string()
 		.trim()
-		.url({ message: 'Please enter a valid image URL' })
-		.refine(isSafeHttpsUrl, { message: 'Image URL must use HTTPS' }),
+		.optional()
+		.refine(
+			(val) => !val || (z.string().url().safeParse(val).success && isSafeHttpsUrl(val)),
+			{ message: 'Please enter a valid HTTPS image URL' }
+		),
 	pitch: z
 		.string()
 		.trim()

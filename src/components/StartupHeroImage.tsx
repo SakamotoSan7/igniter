@@ -1,7 +1,7 @@
 'use client';
 
 /* eslint-disable @next/next/no-img-element */
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { getInitials } from '@/lib/utils';
 
 export default function StartupHeroImage({
@@ -13,7 +13,17 @@ export default function StartupHeroImage({
 	title: string;
 	category?: string | null;
 }) {
+	const imgRef = useRef<HTMLImageElement | null>(null);
 	const [failed, setFailed] = useState(!src);
+
+	// Catch images that already failed during SSR before React hydrated onError
+	useEffect(() => {
+		setFailed(!src);
+		const el = imgRef.current;
+		if (el && el.complete && el.naturalWidth === 0) {
+			setFailed(true);
+		}
+	}, [src]);
 
 	if (failed || !src) {
 		return (
@@ -29,12 +39,13 @@ export default function StartupHeroImage({
 	}
 
 	return (
-		<div className='w-full max-w-4xl mx-auto rounded-2xl border-2 border-slate-900 bg-white shadow-200 overflow-hidden p-5 sm:p-8 flex items-center justify-center'>
+		<div className='w-full max-w-4xl mx-auto rounded-2xl border-2 border-slate-900 bg-white shadow-200 overflow-hidden p-4 sm:p-6 flex items-center justify-center'>
 			<img
+				ref={imgRef}
 				src={src}
 				alt={`${title} preview`}
 				onError={() => setFailed(true)}
-				className='w-auto max-w-full max-h-[340px] sm:max-h-[400px] object-contain rounded-lg'
+				className='w-auto max-w-full max-h-[420px] sm:max-h-[480px] object-contain rounded-lg'
 			/>
 		</div>
 	);

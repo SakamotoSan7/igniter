@@ -2,7 +2,7 @@
 
 import { auth } from '~/auth';
 import { parseServerActionResponse } from './utils';
-import { formSchema } from './validation';
+import { ALLOWED_IMAGE_TYPES, formSchema, MAX_IMAGE_BYTES } from './validation';
 import slugify from 'slugify';
 import { writeClient } from '@/sanity/lib/write-client';
 import { revalidatePath } from 'next/cache';
@@ -34,15 +34,51 @@ export const createPitch = async (_state: unknown, form: FormData, pitch: string
 		});
 	}
 
-	const { title, description, category, link } = parsed.data;
+	const uploadedFile = form.get('imageFile');
+	const hasFile = uploadedFile instanceof File && uploadedFile.size > 0;
+	let imageUrl = parsed.data.link?.trim() || '';
+
+	if (!hasFile && !imageUrl) {
+		return parseServerActionResponse({
+			error: 'Please upload a logo/preview image or provide an HTTPS image URL.',
+			status: 'ERROR',
+		});
+	}
+
+	if (hasFile) {
+		if (!ALLOWED_IMAGE_TYPES.includes(uploadedFile.type as (typeof ALLOWED_IMAGE_TYPES)[number])) {
+			return parseServerActionResponse({
+				error: 'Image must be a PNG, JPG, WebP, or GIF file.',
+				status: 'ERROR',
+			});
+		}
+		if (uploadedFile.size > MAX_IMAGE_BYTES) {
+			return parseServerActionResponse({
+				error: 'Image file size must be 4 MB or smaller.',
+				status: 'ERROR',
+			});
+		}
+	}
+
+	const { title, description, category } = parsed.data;
 	const slug = `${slugify(title, { lower: true, strict: true }) || 'startup'}-${Date.now().toString(36).slice(-4)}`;
 
 	try {
+		if (hasFile) {
+			const buffer = Buffer.from(await uploadedFile.arrayBuffer());
+			const safeFilename = `${slug}-${uploadedFile.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+			const asset = await writeClient.assets.upload('image', buffer, {
+				filename: safeFilename,
+				contentType: uploadedFile.type,
+			});
+			imageUrl = asset.url;
+		}
+
 		const startup = {
 			title,
 			description,
 			category,
-			image: link,
+			image: imageUrl,
 			views: 0,
 			slug: {
 				_type: 'slug',

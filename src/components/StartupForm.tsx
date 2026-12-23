@@ -1,12 +1,13 @@
 'use client';
 
-import React, { useActionState, useState } from 'react';
+/* eslint-disable @next/next/no-img-element */
+import React, { useActionState, useEffect, useRef, useState } from 'react';
 import { Input } from './ui/input';
 import { Textarea } from './ui/textarea';
 import MDEditor from '@uiw/react-md-editor';
 import { Button } from './ui/button';
-import { Send } from 'lucide-react';
-import { formSchema } from '@/lib/validation';
+import { ImagePlus, Link2, Send, UploadCloud, X } from 'lucide-react';
+import { ALLOWED_IMAGE_TYPES, formSchema, MAX_IMAGE_BYTES } from '@/lib/validation';
 import { z } from 'zod';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
@@ -25,22 +26,101 @@ const SUGGESTED_CATEGORIES = [
 const StartupForm = () => {
 	const [errors, setErrors] = useState<Record<string, string>>({});
 	const [categoryValue, setCategoryValue] = useState('');
+	const [imageMode, setImageMode] = useState<'upload' | 'url'>('upload');
+	const [selectedFile, setSelectedFile] = useState<File | null>(null);
+	const [previewUrl, setPreviewUrl] = useState<string | null>(null);
 	const [pitch, setPitch] = useState('');
+	const fileInputRef = useRef<HTMLInputElement | null>(null);
 	const { toast } = useToast();
 	const router = useRouter();
+
+	useEffect(() => {
+		return () => {
+			if (previewUrl) URL.revokeObjectURL(previewUrl);
+		};
+	}, [previewUrl]);
+
+	const handleFileChange = (file: File | null) => {
+		if (previewUrl) {
+			URL.revokeObjectURL(previewUrl);
+			setPreviewUrl(null);
+		}
+		if (!file) {
+			setSelectedFile(null);
+			return;
+		}
+		if (!ALLOWED_IMAGE_TYPES.includes(file.type as (typeof ALLOWED_IMAGE_TYPES)[number])) {
+			setErrors((prev) => ({
+				...prev,
+				link: 'Please select a PNG, JPG, WebP, or GIF image.',
+			}));
+			setSelectedFile(null);
+			return;
+		}
+		if (file.size > MAX_IMAGE_BYTES) {
+			setErrors((prev) => ({
+				...prev,
+				link: 'Image file size must be 4 MB or smaller.',
+			}));
+			setSelectedFile(null);
+			return;
+		}
+		setErrors((prev) => {
+			const next = { ...prev };
+			delete next.link;
+			return next;
+		});
+		setSelectedFile(file);
+		setPreviewUrl(URL.createObjectURL(file));
+	};
+
+	const clearFile = () => {
+		handleFileChange(null);
+		if (fileInputRef.current) fileInputRef.current.value = '';
+	};
 
 	const handleFormSubmit = async (prevState: { error: string; status: string }, formData: FormData) => {
 		setErrors({});
 		try {
+			const linkVal = imageMode === 'url' ? String(formData.get('link') ?? '').trim() : '';
+			const hasFile = imageMode === 'upload' && selectedFile && selectedFile.size > 0;
+
+			if (!hasFile && !linkVal) {
+				setErrors({
+					link:
+						imageMode === 'upload'
+							? 'Please upload a logo or preview image (PNG, JPG, WebP, or GIF).'
+							: 'Please paste a valid HTTPS image URL.',
+				});
+				toast({
+					title: 'Image required',
+					description: 'Upload an image file or paste an HTTPS URL before publishing.',
+					variant: 'destructive',
+				});
+				return {
+					...prevState,
+					error: 'Image required',
+					status: 'ERROR',
+				};
+			}
+
 			const formValues = {
 				title: String(formData.get('title') ?? ''),
 				description: String(formData.get('description') ?? ''),
 				category: String(formData.get('category') ?? ''),
-				link: String(formData.get('link') ?? ''),
+				link: linkVal,
 				pitch,
 			};
 
 			await formSchema.parseAsync(formValues);
+
+			if (hasFile && selectedFile) {
+				formData.set('imageFile', selectedFile);
+				formData.delete('link');
+			} else {
+				formData.delete('imageFile');
+				formData.set('link', linkVal);
+			}
 
 			const result = await createPitch(prevState, formData, pitch);
 
@@ -163,17 +243,113 @@ const StartupForm = () => {
 			</div>
 
 			<div>
-				<label htmlFor='link' className='startup-form_label'>
-					Logo or Preview Image URL (HTTPS)
-				</label>
-				<Input
-					id='link'
-					name='link'
-					type='url'
-					required
-					className='startup-form_input'
-					placeholder='https://example.com/startup-preview.png'
-				/>
+				<div className='flex flex-wrap items-center justify-between gap-2 mb-2'>
+					<label htmlFor={imageMode === 'upload' ? 'imageFile' : 'link'} className='startup-form_label !mb-0'>
+						Logo or Preview Image
+					</label>
+					<div className='inline-flex rounded-full border border-slate-300 bg-slate-100 p-0.5 text-xs font-semibold'>
+						<button
+							type='button'
+							onClick={() => setImageMode('upload')}
+							className={`inline-flex items-center gap-1 px-3 py-1 rounded-full transition-colors ${
+								imageMode === 'upload'
+									? 'bg-slate-900 text-white'
+									: 'text-slate-600 hover:text-slate-900'
+							}`}
+						>
+							<UploadCloud className='size-3.5' />
+							Upload File
+						</button>
+						<button
+							type='button'
+							onClick={() => setImageMode('url')}
+							className={`inline-flex items-center gap-1 px-3 py-1 rounded-full transition-colors ${
+								imageMode === 'url'
+									? 'bg-slate-900 text-white'
+									: 'text-slate-600 hover:text-slate-900'
+							}`}
+						>
+							<Link2 className='size-3.5' />
+							Image URL
+						</button>
+					</div>
+				</div>
+
+				{imageMode === 'upload' ? (
+					<div className='space-y-3'>
+						<input
+							ref={fileInputRef}
+							id='imageFile'
+							name='imageFile'
+							type='file'
+							accept='image/png,image/jpeg,image/webp,image/gif'
+							onChange={(e) => handleFileChange(e.target.files?.[0] ?? null)}
+							className='sr-only'
+						/>
+
+						{previewUrl && selectedFile ? (
+							<div className='relative rounded-xl border-2 border-slate-900 bg-slate-50 p-4 flex flex-col sm:flex-row items-center gap-4'>
+								<img
+									src={previewUrl}
+									alt='Selected preview'
+									className='h-28 w-40 object-contain rounded-lg bg-white border border-slate-200 p-1.5 shrink-0'
+								/>
+								<div className='flex-1 min-w-0 text-center sm:text-left'>
+									<p className='text-sm font-bold text-slate-900 truncate'>
+										{selectedFile.name}
+									</p>
+									<p className='text-xs text-slate-500 mt-0.5'>
+										{(selectedFile.size / 1024).toFixed(0)} KB · Stored permanently on Sanity CDN
+									</p>
+									<div className='mt-3 flex flex-wrap justify-center sm:justify-start gap-2'>
+										<button
+											type='button'
+											onClick={() => fileInputRef.current?.click()}
+											className='px-3 py-1 rounded-full text-xs font-semibold border border-slate-300 bg-white hover:bg-slate-100 text-slate-800'
+										>
+											Replace
+										</button>
+										<button
+											type='button'
+											onClick={clearFile}
+											className='inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold border border-red-200 bg-red-50 hover:bg-red-100 text-red-700'
+										>
+											<X className='size-3' />
+											Remove
+										</button>
+									</div>
+								</div>
+							</div>
+						) : (
+							<label
+								htmlFor='imageFile'
+								onDragOver={(e) => e.preventDefault()}
+								onDrop={(e) => {
+									e.preventDefault();
+									const dropped = e.dataTransfer.files?.[0] ?? null;
+									handleFileChange(dropped);
+								}}
+								className='flex flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-slate-300 hover:border-primary bg-slate-50 hover:bg-blue-50/40 px-6 py-8 text-center cursor-pointer transition-colors'
+							>
+								<ImagePlus className='size-7 text-primary' />
+								<p className='text-sm font-bold text-slate-800'>
+									Click to upload or drag and drop an image
+								</p>
+								<p className='text-xs text-slate-500'>
+									PNG, JPG, WebP, or GIF up to 4 MB (permanently hosted on Sanity CDN)
+								</p>
+							</label>
+						)}
+					</div>
+				) : (
+					<Input
+						id='link'
+						name='link'
+						type='url'
+						className='startup-form_input'
+						placeholder='https://example.com/startup-preview.png'
+					/>
+				)}
 				{errors.link && <p className='startup-form_error'>{errors.link}</p>}
 			</div>
 
