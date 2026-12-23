@@ -3,7 +3,7 @@
 /* eslint-disable @next/next/no-img-element */
 import { useEffect, useRef, useState } from 'react';
 import { cn, formatDate, getInitials } from '@/lib/utils';
-import { resolveStartupImage } from '@/lib/startup-images';
+import { resolveStartupImageMeta } from '@/lib/startup-images';
 import { ArrowUpRight, EyeIcon } from 'lucide-react';
 import Link from 'next/link';
 import React from 'react';
@@ -31,7 +31,8 @@ export interface StartupCardType {
 const StartupCard = ({ post }: { post: StartupCardType }) => {
 	const { _createdAt, views, author, _id, description, image, category, title } = post;
 
-	const resolvedImage = resolveStartupImage(_id, image);
+	const imageMeta = resolveStartupImageMeta(_id, image);
+	const resolvedImage = imageMeta?.src ?? null;
 	const imgRef = useRef<HTMLImageElement | null>(null);
 	const avatarRef = useRef<HTMLImageElement | null>(null);
 
@@ -56,12 +57,17 @@ const StartupCard = ({ post }: { post: StartupCardType }) => {
 		}
 	}, [author?.image]);
 
+	const isPhoto = imageMeta?.kind === 'photo';
+	const isPoster = imageMeta?.kind === 'poster';
+	const frameBg = imageMeta?.bg ?? '#ffffff';
+
 	return (
 		<li className='startup-card group'>
-			{/* Thumbnail Frame: object-contain preserves wide logos & posters without cropping */}
+			{/* Thumbnail Frame: photos fill edge-to-edge, posters match their backdrop, logos breathe on white */}
 			<Link
 				href={`/startup/${_id}`}
-				className='relative block h-[176px] w-full bg-slate-50 border-b border-slate-200 overflow-hidden'
+				style={imgFailed || !resolvedImage ? undefined : { backgroundColor: frameBg }}
+				className='relative block h-[176px] w-full bg-white border-b border-slate-200 overflow-hidden'
 				aria-label={`View ${title || 'startup'} details`}
 			>
 				{imgFailed || !resolvedImage ? (
@@ -81,7 +87,19 @@ const StartupCard = ({ post }: { post: StartupCardType }) => {
 						loading='lazy'
 						decoding='async'
 						onError={() => setImgFailed(true)}
-						className='w-full h-full object-contain p-3 transition-transform duration-200 group-hover:scale-[1.03]'
+						style={
+							isPhoto && imageMeta?.objectPosition
+								? { objectPosition: imageMeta.objectPosition }
+								: undefined
+						}
+						className={cn(
+							'w-full h-full transition-transform duration-200 group-hover:scale-[1.03]',
+							isPhoto
+								? 'object-cover'
+								: isPoster
+									? 'object-contain p-1.5'
+									: 'object-contain p-4'
+						)}
 					/>
 				)}
 

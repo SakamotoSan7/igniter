@@ -15,7 +15,7 @@ import View from '@/components/View';
 import ShareButton from '@/components/ShareButton';
 import StartupHeroImage from '@/components/StartupHeroImage';
 import StartupCard, { StartupCardType } from '@/components/StartupCard';
-import { resolveStartupImage } from '@/lib/startup-images';
+import { resolveStartupImage, resolveStartupImageMeta } from '@/lib/startup-images';
 
 // Disable raw HTML in Markdown to prevent stored XSS
 const md = markdownit({
@@ -90,11 +90,18 @@ const page = async ({ params }: { params: Promise<{ id: string }> }) => {
 			</section>
 
 			<section className='section_container'>
-				<StartupHeroImage
-					src={resolveStartupImage(post._id, post.image)}
-					title={post.title || 'Startup'}
-					category={post.category}
-				/>
+				{(() => {
+					const heroMeta = resolveStartupImageMeta(post._id, post.image);
+					return (
+						<StartupHeroImage
+							src={heroMeta?.src ?? null}
+							title={post.title || 'Startup'}
+							category={post.category}
+							kind={heroMeta?.kind}
+							bg={heroMeta?.bg}
+						/>
+					);
+				})()}
 
 				<div className='mt-8 max-w-4xl mx-auto bg-white rounded-2xl border-2 border-slate-900 shadow-200 p-6 sm:p-8 space-y-6'>
 					<div className='flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-slate-200'>
