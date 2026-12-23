@@ -6,14 +6,23 @@ export function cn(...inputs: ClassValue[]) {
 }
 
 export function formatDate(date: string) {
-	return new Date(date).toLocaleDateString('id-ID', {
-		month: 'long',
+	const parsed = new Date(date);
+	if (Number.isNaN(parsed.getTime())) return '';
+	// Pin locale & timezone so SSR and browser render identical strings (prevents React hydration #418)
+	return new Intl.DateTimeFormat('en-US', {
+		month: 'short',
 		day: 'numeric',
 		year: 'numeric',
-	});
+		timeZone: 'Asia/Jakarta',
+	}).format(parsed);
 }
 
 export function parseServerActionResponse<T>(response: T) {
 	return JSON.parse(JSON.stringify(response));
 }
 
+export function getInitials(name?: string | null): string {
+	if (!name) return 'IG';
+	const words = name.match(/[\p{L}\p{N}]+/gu)?.slice(0, 2) ?? [];
+	return words.map((w) => w[0]?.toUpperCase() ?? '').join('') || 'IG';
+}

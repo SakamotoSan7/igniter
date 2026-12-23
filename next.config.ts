@@ -18,12 +18,12 @@ const nextConfig: NextConfig = {
 		],
 	},
 	experimental: {
-		ppr: 'incremental',
+		serverActions: {
+			bodySizeLimit: '5mb',
+		},
 	},
 	devIndicators: {
-		appIsrStatus: true,
-		buildActivity: true,
-		buildActivityPosition: 'bottom-right',
+		position: 'bottom-right',
 	},
 };
 

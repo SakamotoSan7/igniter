@@ -1,5 +1,6 @@
-import Navbar from "@/components/Navbar";
-import React from "react";
+import Footer from '@/components/Footer';
+import Navbar from '@/components/Navbar';
+import React from 'react';
 
 const layout = ({
 	children,
@@ -7,10 +8,11 @@ const layout = ({
 	children: React.ReactNode;
 }>) => {
 	return (
-		<main className="font-work-sans">
+		<div className='min-h-screen flex flex-col font-work-sans bg-[#F8FAFC]'>
 			<Navbar />
-			{children}
-		</main>
+			<main className='flex-1'>{children}</main>
+			<Footer />
+		</div>
 	);
 };
 

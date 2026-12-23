@@ -92,6 +92,10 @@ export const STARTUPS_BY_AUTHOR_QUERY = defineQuery(`
     }
 `);
 
+export const ALL_CATEGORIES_QUERY = defineQuery(`
+    array::unique(*[_type == "startup" && defined(slug.current) && defined(category)].category)
+`);
+
 export const PLAYLIST_BY_SLUG_QUERY = defineQuery(`
     *[_type == "playlist" && slug.current == $slug][0]{
         _id,
