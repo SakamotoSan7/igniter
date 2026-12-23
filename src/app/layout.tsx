@@ -6,58 +6,42 @@ import { Toaster } from '@/components/ui/toaster';
 
 const workSans = localFont({
 	src: [
-		{
-			path: '../fonts/WorkSans-Black.ttf',
-			weight: '900',
-			style: 'normal',
-		},
-		{
-			path: '../fonts/WorkSans-ExtraBold.ttf',
-			weight: '800',
-			style: 'normal',
-		},
-		{
-			path: '../fonts/WorkSans-Bold.ttf',
-			weight: '700',
-			style: 'normal',
-		},
-		{
-			path: '../fonts/WorkSans-SemiBold.ttf',
-			weight: '600',
-			style: 'normal',
-		},
-		{
-			path: '../fonts/WorkSans-Medium.ttf',
-			weight: '500',
-			style: 'normal',
-		},
-		{
-			path: '../fonts/WorkSans-Regular.ttf',
-			weight: '400',
-			style: 'normal',
-		},
-		{
-			path: '../fonts/WorkSans-Light.ttf',
-			weight: '300',
-			style: 'normal',
-		},
-		{
-			path: '../fonts/WorkSans-ExtraLight.ttf',
-			weight: '200',
-			style: 'normal',
-		},
-		{
-			path: '../fonts/WorkSans-Thin.ttf',
-			weight: '100',
-			style: 'normal',
-		},
+		{ path: '../fonts/WorkSans-Black.ttf', weight: '900', style: 'normal' },
+		{ path: '../fonts/WorkSans-ExtraBold.ttf', weight: '800', style: 'normal' },
+		{ path: '../fonts/WorkSans-Bold.ttf', weight: '700', style: 'normal' },
+		{ path: '../fonts/WorkSans-SemiBold.ttf', weight: '600', style: 'normal' },
+		{ path: '../fonts/WorkSans-Medium.ttf', weight: '500', style: 'normal' },
+		{ path: '../fonts/WorkSans-Regular.ttf', weight: '400', style: 'normal' },
+		{ path: '../fonts/WorkSans-Light.ttf', weight: '300', style: 'normal' },
+		{ path: '../fonts/WorkSans-ExtraLight.ttf', weight: '200', style: 'normal' },
+		{ path: '../fonts/WorkSans-Thin.ttf', weight: '100', style: 'normal' },
 	],
 	variable: '--font-work-sans',
+	display: 'swap',
 });
 
 export const metadata: Metadata = {
-	title: 'Igniter',
-	description: 'Pitch, Vote and Grow',
+	metadataBase: new URL('https://igniter-theta.vercel.app'),
+	title: {
+		default: 'Igniter | Startup Pitch & Discovery Directory',
+		template: '%s | Igniter',
+	},
+	description:
+		'Discover early-stage startups, explore founder pitches, filter by category, and publish your own startup concept with GitHub sign-in.',
+	openGraph: {
+		type: 'website',
+		siteName: 'Igniter',
+		title: 'Igniter | Startup Pitch & Discovery Directory',
+		description:
+			'Discover early-stage startups, explore founder pitches, filter by category, and publish your own startup concept.',
+		url: 'https://igniter-theta.vercel.app',
+	},
+	twitter: {
+		card: 'summary_large_image',
+		title: 'Igniter | Startup Pitch & Discovery Directory',
+		description:
+			'Discover early-stage startups, explore founder pitches, filter by category, and publish your own startup concept.',
+	},
 };
 
 export default function RootLayout({
@@ -67,10 +51,10 @@ export default function RootLayout({
 }>) {
 	return (
 		<html lang='en'>
-			<body className={workSans.variable}>{children}
+			<body className={`${workSans.variable} font-work-sans antialiased`}>
+				{children}
 				<Toaster />
 			</body>
 		</html>
 	);
 }
-

@@ -17,18 +17,20 @@ const config: Config = {
 			},
 			colors: {
 				primary: {
-					'100': '#DBEAFE',
-					DEFAULT: '#3B82F6',
+					'100': '#EFF6FF',
+					'200': '#DBEAFE',
+					DEFAULT: '#2563EB',
+					deep: '#1D4ED8',
 				},
 				secondary: '#FCD34D',
 				black: {
-					'100': '#333333',
-					'200': '#141413',
-					'300': '#7D8087',
-					DEFAULT: '#000000',
+					'100': '#334155',
+					'200': '#0F172A',
+					'300': '#64748B',
+					DEFAULT: '#0F172A',
 				},
 				white: {
-					'100': '#F7F7F7',
+					'100': '#F8FAFC',
 					DEFAULT: '#FFFFFF',
 				},
 			},
@@ -41,9 +43,9 @@ const config: Config = {
 				sm: 'calc(var(--radius) - 4px)',
 			},
 			boxShadow: {
-				100: '2px 2px 0px 0px rgb(0, 0, 0)',
-				200: '2px 2px 0px 2px rgb(0, 0, 0)',
-				300: '2px 2px 0px 2px #3B82F6',
+				100: '2px 2px 0px 0px #0F172A',
+				200: '4px 4px 0px 0px #0F172A',
+				300: '6px 6px 0px 0px #2563EB',
 			},
 		},
 	},
@@ -51,4 +53,3 @@ const config: Config = {
 };
 
 export default config;
-
